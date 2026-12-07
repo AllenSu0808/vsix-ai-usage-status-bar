@@ -41,3 +41,17 @@ npm run package # 產生 .vsix
 - **Windows 原生**：CLI 透過 shell 啟動以支援 `.cmd` 包裝檔；逾時時以 `taskkill /T` 清除整棵程序樹。
 - **macOS**：三個來源都透過 CLI 查詢，無平台特殊處理；VS Code 若從 Dock 啟動而找不到指令，請在設定中填入完整路徑。
 - **Claude `/usage` 輸出為英文文字**，由正規表示式解析；若 Claude Code 日後改變輸出格式，需更新 `src/providers/claude.ts` 的解析邏輯。
+
+## 發佈
+
+推送 `v*.*.*` tag 即觸發 [.github/workflows/release.yml](.github/workflows/release.yml)：測試 → 打包 → 發佈。
+
+```bash
+npm version patch          # 更新 package.json 版本並建立 tag
+git push --follow-tags
+```
+
+| 目標 | 驗證方式 | 啟用條件 |
+|---|---|---|
+| Open VSX | Trusted Publishing（OIDC）；首次發佈暫用 `OVSX_PAT` secret | 預設啟用 |
+| VS Code Marketplace | Trusted Publishing（`vsce publish --oidc`） | repo variable `PUBLISH_MARKETPLACE=true` |

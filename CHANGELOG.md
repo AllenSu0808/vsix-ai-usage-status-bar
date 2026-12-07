@@ -1,0 +1,8 @@
+# Changelog
+
+## 0.1.0（2026/12/08）
+
+- 首次發佈。
+- 狀態列顯示 Claude Code、Codex CLI、Antigravity CLI 的 5 小時用量與重置倒數。
+- Tooltip 顯示 5 小時與 7 天明細；任一來源 ≥70% 黃底、≥85% 紅底。
+- 支援 WSL / Linux、Windows 原生與 macOS。
