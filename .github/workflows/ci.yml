@@ -1,0 +1,24 @@
+# 每次 push 與 PR 執行編譯、測試與打包檢查
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: 驗證可以打包
+        run: mkdir -p dist && npm run package -- --out dist/extension.vsix

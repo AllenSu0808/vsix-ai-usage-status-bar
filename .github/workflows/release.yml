@@ -1,0 +1,98 @@
+# 推送 v* tag 時發佈到 Open VSX（Trusted Publishing），並可選擇同步發佈到 VS Code Marketplace
+# - Open VSX：預設用 OIDC；尚未設定 Trusted Publisher 前（首次發佈）可暫時設定 OVSX_PAT secret
+# - Marketplace：repo variable PUBLISH_MARKETPLACE 設為 true 才會執行
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 測試並打包
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 檢查 tag 與 package.json 版本一致
+        if: github.ref_type == 'tag'
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME 與 package.json 版本 $version 不一致"
+            exit 1
+          fi
+      - run: npm test
+      - run: mkdir -p dist && npm run package -- --out dist/extension.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: dist/extension.vsix
+          if-no-files-found: error
+
+  publish-marketplace:
+    name: 發佈到 VS Code Marketplace
+    needs: build
+    if: vars.PUBLISH_MARKETPLACE == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Trusted Publishing：以 OIDC 換取 15 分鐘有效的發佈憑證，不需存放 PAT
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+          path: dist
+      - run: npx vsce publish --oidc --packagePath dist/extension.vsix --skip-duplicate
+
+  publish-openvsx:
+    name: 發佈到 Open VSX
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Trusted Publishing：以 GitHub OIDC token 換取短效發佈憑證
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+          path: dist
+      # 有 OVSX_PAT 時用 PAT（僅限首次發佈），否則強制走 Trusted Publishing；
+      # 明確分流可避免空字串 secret 造成難以判讀的錯誤
+      - name: 發佈
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          if [ -n "$OVSX_PAT" ]; then
+            echo "::warning::使用 OVSX_PAT 發佈；設定 Trusted Publisher 後請刪除此 secret 並撤銷 token"
+            npx ovsx publish --packagePath dist/extension.vsix --skip-duplicate
+          else
+            unset OVSX_PAT
+            npx ovsx publish --packagePath dist/extension.vsix --skip-duplicate --trusted-publishing
+          fi
