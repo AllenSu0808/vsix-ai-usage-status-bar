@@ -13,7 +13,7 @@
 
 | 來源 | 方式 |
 |---|---|
-| Claude | 讀 `~/.claude/.credentials.json`（macOS 讀 Keychain），呼叫 `api.anthropic.com/api/oauth/usage`。只讀不寫，token 過期交給 Claude Code 自行更新。 |
+| Claude | 執行 `claude -p /usage --output-format json`（Claude Code 內建本機指令，不呼叫模型、不耗額度），並加上 `--no-session-persistence` 不留 session 檔、`disableAllHooks` 不觸發 hooks。 |
 | Codex | `codex app-server` JSON-RPC `account/rateLimits/read`；失敗時改讀 `~/.codex/sessions` 最新 session 檔。 |
 | Antigravity | `agy usage --json`，`remaining_fraction` 換算成已用百分比。 |
 
@@ -23,7 +23,7 @@
 |---|---|---|
 | `aiUsage.refreshIntervalSeconds` | 60 | 更新間隔（最小 30） |
 | `aiUsage.{claude,codex,antigravity}.enabled` | true | 是否顯示 |
-| `aiUsage.codex.command` / `aiUsage.antigravity.command` | codex / agy | 執行檔名稱或完整路徑 |
+| `aiUsage.{claude,codex,antigravity}.command` | claude / codex / agy | 執行檔名稱或完整路徑 |
 | `aiUsage.antigravity.group` | auto | auto 取用量最高的群組，或填關鍵字如 `Gemini` |
 
 ## 開發
@@ -39,4 +39,5 @@ npm run package # 產生 .vsix
 
 - **WSL**：`extensionKind` 為 `["workspace", "ui"]`，以 Remote-WSL 開啟資料夾時會在 WSL 內執行，讀的是 WSL 的 `~/.claude`、`~/.codex`。
 - **Windows 原生**：CLI 透過 shell 啟動以支援 `.cmd` 包裝檔；逾時時以 `taskkill /T` 清除整棵程序樹。
-- **macOS**：首次讀 Keychain 可能跳出授權視窗，選「永遠允許」即可。
+- **macOS**：三個來源都透過 CLI 查詢，無平台特殊處理；VS Code 若從 Dock 啟動而找不到指令，請在設定中填入完整路徑。
+- **Claude `/usage` 輸出為英文文字**，由正規表示式解析；若 Claude Code 日後改變輸出格式，需更新 `src/providers/claude.ts` 的解析邏輯。
