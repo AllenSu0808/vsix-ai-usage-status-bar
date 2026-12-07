@@ -3,8 +3,34 @@
   "displayName": "AI Usage Status Bar",
   "description": "在狀態列顯示 Claude Code、Codex CLI 與 Antigravity CLI 的 5 小時用量與重置倒數",
   "version": "0.1.0",
-  "publisher": "local",
+  "publisher": "AllenSu0808",
+  "author": {
+    "name": "AllenSu0808"
+  },
   "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1E1E2E",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AllenSu0808/vsix-ai-usage-status-bar.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AllenSu0808/vsix-ai-usage-status-bar/issues"
+  },
+  "homepage": "https://github.com/AllenSu0808/vsix-ai-usage-status-bar#readme",
+  "keywords": [
+    "claude",
+    "claude code",
+    "codex",
+    "antigravity",
+    "usage",
+    "quota",
+    "rate limit",
+    "status bar"
+  ],
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -75,16 +101,18 @@
     }
   },
   "scripts": {
+    "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "test": "tsc -p ./ && node --test out/test/*.test.js",
     "probe": "tsc -p ./ && node out/scripts/probe.js",
-    "package": "vsce package --no-dependencies --allow-missing-repository"
+    "package": "vsce package --no-dependencies"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/vscode": "^1.90.0",
-    "@vscode/vsce": "^3.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "ovsx": "^1.4.0",
     "typescript": "^5.6.0"
   }
 }
