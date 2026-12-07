@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import type { Provider, ProviderUsage } from './types';
-import { claudeProvider } from './providers/claude';
+import { createClaudeProvider } from './providers/claude';
 import { createCodexProvider } from './providers/codex';
 import { createAntigravityProvider } from './providers/antigravity';
 import { computeSeverity, formatSegment, formatTooltipMarkdown } from './format';
@@ -16,7 +16,7 @@ function getConfig<T>(key: string, fallback: T): T {
 
 /** 所有供應商（順序即狀態列顯示順序） */
 const ALL_PROVIDERS: readonly Provider[] = [
-  claudeProvider,
+  createClaudeProvider(() => getConfig('claude.command', 'claude')),
   createCodexProvider(() => getConfig('codex.command', 'codex')),
   createAntigravityProvider(
     () => getConfig('antigravity.command', 'agy'),

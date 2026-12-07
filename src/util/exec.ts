@@ -23,18 +23,39 @@ export class CommandTimeoutError extends Error {
   }
 }
 
+/** spawnCli 選項 */
+export interface SpawnOptions {
+  /** 子程序工作目錄；未指定時沿用目前程序 */
+  readonly cwd?: string;
+}
+
+/**
+ * Windows 透過 cmd.exe 執行時，Node 只會以空白串接參數而不加引號，
+ * 因此含空白或特殊字元的參數需自行加上雙引號，內部雙引號以 \" 跳脫。
+ */
+export function quoteWindowsArg(arg: string): string {
+  if (arg === '') return '""';
+  if (!/[\s"&|<>^()%!]/.test(arg)) return arg;
+  return `"${arg.replace(/"/g, '\\"')}"`;
+}
+
 /**
  * 跨平台啟動子程序。
  * Windows 上 npm 安裝的 CLI 多為 .cmd 包裝檔，需透過 shell 才能執行；
- * 參數皆為程式內固定值，不含使用者輸入，因此使用 shell 不會有注入風險。
+ * 參數皆為程式內固定值，不含使用者輸入，並經 quoteWindowsArg 處理。
  */
-export function spawnCli(command: string, args: readonly string[]): ChildProcessWithoutNullStreams {
+export function spawnCli(
+  command: string,
+  args: readonly string[],
+  options: SpawnOptions = {}
+): ChildProcessWithoutNullStreams {
   const isWindows = process.platform === 'win32';
-  // Windows 透過 shell 時，含空白的路徑需加引號
-  const cmd = isWindows && command.includes(' ') && !command.startsWith('"') ? `"${command}"` : command;
-  return spawn(cmd, [...args], {
+  const cmd = isWindows ? quoteWindowsArg(command) : command;
+  const finalArgs = isWindows ? args.map(quoteWindowsArg) : [...args];
+  return spawn(cmd, finalArgs, {
     shell: isWindows,
     windowsHide: true,
+    cwd: options.cwd,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
 }
@@ -64,9 +85,14 @@ export function looksLikeNotFound(text: string): boolean {
 }
 
 /** 執行指令並收集輸出，逾時則終止子程序 */
-export function runCommand(command: string, args: readonly string[], timeoutMs: number): Promise<ExecResult> {
+export function runCommand(
+  command: string,
+  args: readonly string[],
+  timeoutMs: number,
+  options: SpawnOptions = {}
+): Promise<ExecResult> {
   return new Promise((resolve, reject) => {
-    const child = spawnCli(command, args);
+    const child = spawnCli(command, args, options);
     let stdout = '';
     let stderr = '';
     let settled = false;

@@ -51,6 +51,11 @@
           "default": true,
           "description": "顯示 Antigravity CLI 用量。"
         },
+        "aiUsage.claude.command": {
+          "type": "string",
+          "default": "claude",
+          "description": "claude 執行檔名稱或完整路徑。"
+        },
         "aiUsage.codex.command": {
           "type": "string",
           "default": "codex",
