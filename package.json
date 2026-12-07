@@ -1,0 +1,85 @@
+{
+  "name": "ai-usage-status-bar",
+  "displayName": "AI Usage Status Bar",
+  "description": "在狀態列顯示 Claude Code、Codex CLI 與 Antigravity CLI 的 5 小時用量與重置倒數",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "extensionKind": [
+    "workspace",
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "aiUsage.refresh",
+        "title": "AI Usage: Refresh Now"
+      }
+    ],
+    "configuration": {
+      "title": "AI Usage Status Bar",
+      "properties": {
+        "aiUsage.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 60,
+          "minimum": 30,
+          "description": "自動更新間隔（秒），最小 30 秒。"
+        },
+        "aiUsage.claude.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "顯示 Claude Code 用量。"
+        },
+        "aiUsage.codex.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "顯示 Codex CLI 用量。"
+        },
+        "aiUsage.antigravity.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "顯示 Antigravity CLI 用量。"
+        },
+        "aiUsage.codex.command": {
+          "type": "string",
+          "default": "codex",
+          "description": "codex 執行檔名稱或完整路徑。"
+        },
+        "aiUsage.antigravity.command": {
+          "type": "string",
+          "default": "agy",
+          "description": "agy 執行檔名稱或完整路徑。"
+        },
+        "aiUsage.antigravity.group": {
+          "type": "string",
+          "default": "auto",
+          "description": "要顯示的 Antigravity 額度群組：auto（取 5 小時用量最高者），或群組名稱關鍵字，例如 Gemini、Claude。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "tsc -p ./ && node --test out/test/*.test.js",
+    "probe": "tsc -p ./ && node out/scripts/probe.js",
+    "package": "vsce package --no-dependencies --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.6.0"
+  }
+}
