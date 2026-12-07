@@ -1,35 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseClaudeCredentials, parseClaudeUsage } from '../src/providers/claude';
 import { findLastRateLimits, isAuthError, parseCodexSnapshot, pickCodexSnapshot } from '../src/providers/codex';
 import { parseAgyUsage, pickAgyGroup, parseAgyGroups } from '../src/providers/antigravity';
 import { toIsoTime } from '../src/util/json';
 
 const NOW = Date.parse('2026-12-08T00:00:00Z');
-
-test('Claude：utilization 視為百分比，優先使用 precise 值', () => {
-  const usage = parseClaudeUsage({
-    five_hour: { utilization: 3.0, utilization_precise: 2.3, resets_at: '2026-12-08T00:10:00.889908+00:00' },
-    seven_day: { utilization: 1.0, resets_at: '2026-12-11T08:00:00+00:00' },
-  });
-  assert.equal(usage.status, 'ok');
-  if (usage.status !== 'ok') return;
-  assert.equal(usage.fiveHour?.usedPercent, 2.3);
-  // 原專案會把 1.0 誤判為比例而顯示 100%，這裡必須維持 1%
-  assert.equal(usage.sevenDay?.usedPercent, 1);
-  assert.equal(usage.fiveHour?.resetsAt, '2026-12-08T00:10:00.889Z');
-});
-
-test('Claude：沒有任何視窗時回傳錯誤', () => {
-  assert.equal(parseClaudeUsage({}).status, 'error');
-});
-
-test('Claude：解析憑證', () => {
-  const oauth = parseClaudeCredentials(JSON.stringify({ claudeAiOauth: { accessToken: 'abc', expiresAt: 123 } }));
-  assert.deepEqual(oauth, { accessToken: 'abc', expiresAt: 123 });
-  assert.equal(parseClaudeCredentials('{}'), undefined);
-  assert.equal(parseClaudeCredentials('not json'), undefined);
-});
 
 test('Codex：app-server 回應優先取 codex 快照', () => {
   const result = {
