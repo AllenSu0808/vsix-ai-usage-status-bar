@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.5（2026/12/09）
+
+- README 改為英文主版，另新增繁體中文版 `README.zh-TW.md`。
+- README 新增狀態列、滑鼠提示與設定畫面截圖。
+
 ## 0.1.4（2026/12/09）
 
 - 顯示名稱改為「AI CLI Usage Status Bar」（原顯示名稱已被 VS Code Marketplace 其他套件使用）。
