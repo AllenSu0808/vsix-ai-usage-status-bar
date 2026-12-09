@@ -1,8 +1,8 @@
 {
   "name": "ai-cli-usage-status-bar",
-  "displayName": "AI Usage Status Bar",
+  "displayName": "AI CLI Usage Status Bar",
   "description": "在狀態列顯示 Claude Code、Codex CLI 與 Antigravity CLI 的 5 小時用量與重置倒數",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "publisher": "AllenSu0808",
   "author": {
     "name": "AllenSu0808"
