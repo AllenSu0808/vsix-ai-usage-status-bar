@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3（2026/12/09）
+
+- 套件名稱改為 `ai-cli-usage-status-bar`（原名稱已被 VS Code Marketplace 其他套件使用），套件 ID 變更為 `AllenSu0808.ai-cli-usage-status-bar`。
+- 首次發佈到 VS Code Marketplace。
+
 ## 0.1.0（2026/12/08）
 
 - 首次發佈。
