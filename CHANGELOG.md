@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6（2026/12/09）
+
+- 發佈流程升級 GitHub Actions 版本以支援 Node.js 24。
+- Open VSX 改用 Trusted Publishing（OIDC）發佈，不再使用存放的 token。
+
 ## 0.1.5（2026/12/09）
 
 - README 改為英文主版，另新增繁體中文版 `README.zh-TW.md`。
