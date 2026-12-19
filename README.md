@@ -17,6 +17,7 @@ Shows the 5-hour usage and reset countdown of **Claude Code**, **Codex CLI** and
 - **Auto refresh**: usage is refreshed every 60 seconds by default (configurable). Click an item, or run **AI Usage: Refresh Now** from the Command Palette, to refresh immediately.
 - **No quota consumed**: usage is read through each CLI's own local usage commands; no model request is sent.
 - **Per-tool toggle**: show only the tools you use.
+- **CLI icons**: each tool is shown with its own icon; the name text can be hidden for a compact icon-only view.
 
 ## How Usage Is Read
 
@@ -37,6 +38,7 @@ Install and sign in to the CLIs you want to track. Tools that are not installed 
 | Setting | Default | Description |
 |---|---|---|
 | `aiUsage.refreshIntervalSeconds` | `60` | Refresh interval in seconds (minimum 30) |
+| `aiUsage.showLabel` | `true` | Show the tool name next to its icon; turn off to show only the icon and usage |
 | `aiUsage.claude.enabled` | `true` | Show Claude Code usage |
 | `aiUsage.codex.enabled` | `true` | Show Codex CLI usage |
 | `aiUsage.antigravity.enabled` | `true` | Show Antigravity CLI usage |

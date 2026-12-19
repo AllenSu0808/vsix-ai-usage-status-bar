@@ -17,6 +17,7 @@
 - **自動更新**：預設每 60 秒更新一次（可調整）；點擊項目或從命令選擇區執行 **AI Usage: Refresh Now** 可立即更新。
 - **不耗用額度**：透過各 CLI 的本機用量指令讀取，不會送出模型請求。
 - **個別開關**：可只顯示自己有在用的工具。
+- **CLI 圖示**：各工具以自己的圖示顯示，可隱藏名稱文字，只留圖示以節省空間。
 
 ## 用量讀取方式
 
@@ -37,6 +38,7 @@
 | 設定 | 預設 | 說明 |
 |---|---|---|
 | `aiUsage.refreshIntervalSeconds` | `60` | 更新間隔（秒，最小 30） |
+| `aiUsage.showLabel` | `true` | 在圖示後顯示工具名稱；關閉後只顯示圖示與用量 |
 | `aiUsage.claude.enabled` | `true` | 顯示 Claude Code 用量 |
 | `aiUsage.codex.enabled` | `true` | 顯示 Codex CLI 用量 |
 | `aiUsage.antigravity.enabled` | `true` | 顯示 Antigravity CLI 用量 |
