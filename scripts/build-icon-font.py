@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["fonttools>=4.50", "skia-pathops>=0.8"]
 # ///
-"""將 scripts/icons/*.svg 轉成狀態列用的圖示字型 media/ai-icons.woff。
+"""將 scripts/icons/*.svg 轉成狀態列用的圖示字型 media/ai-usage-icons-v2.woff。
 
 執行方式：``uv run scripts/build-icon-font.py``
 
@@ -24,7 +24,7 @@ from fontTools.svgLib.path import parse_path
 
 ROOT = Path(__file__).resolve().parent.parent
 ICON_DIR = ROOT / "scripts" / "icons"
-OUTPUT = ROOT / "media" / "ai-icons.woff"
+OUTPUT = ROOT / "media" / "ai-usage-icons-v2.woff"
 
 # 圖示檔名 → Unicode 私用區字碼（須與 package.json 的 contributes.icons 一致）
 GLYPHS: dict[str, int] = {

@@ -57,21 +57,21 @@
       "ai-usage-claude": {
         "description": "Claude Code icon",
         "default": {
-          "fontPath": "./media/ai-icons.woff",
+          "fontPath": "./media/ai-usage-icons-v2.woff",
           "fontCharacter": "\\E001"
         }
       },
       "ai-usage-codex": {
         "description": "Codex CLI icon",
         "default": {
-          "fontPath": "./media/ai-icons.woff",
+          "fontPath": "./media/ai-usage-icons-v2.woff",
           "fontCharacter": "\\E002"
         }
       },
       "ai-usage-antigravity": {
         "description": "Antigravity CLI icon",
         "default": {
-          "fontPath": "./media/ai-icons.woff",
+          "fontPath": "./media/ai-usage-icons-v2.woff",
           "fontCharacter": "\\E003"
         }
       }
