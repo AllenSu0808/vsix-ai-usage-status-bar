@@ -61,7 +61,9 @@ export function parseAgyUsage(stdout: string, preference: string): ProviderUsage
   const groups = parseAgyGroups(output);
   const picked = pickAgyGroup(groups, preference);
   if (!picked) return { status: 'error', message: 'agy 沒有回傳額度群組' };
-  return { status: 'ok', fiveHour: picked.fiveHour, sevenDay: picked.sevenDay, note: picked.name };
+  // 其他群組（例如 Claude and GPT models）列在 tooltip 明細中
+  const details = groups.filter((g) => g !== picked);
+  return { status: 'ok', fiveHour: picked.fiveHour, sevenDay: picked.sevenDay, note: picked.name, details };
 }
 
 /** 建立 Antigravity 供應商；command 與群組偏好由設定取得 */
@@ -69,7 +71,8 @@ export function createAntigravityProvider(getCommand: () => string, getGroup: ()
   return {
     id: 'antigravity',
     label: 'Antigravity',
-    emoji: '🟢',
+    icon: 'ai-usage-antigravity',
+    color: '#00B95C',
     async fetchUsage(): Promise<ProviderUsage> {
       try {
         const result = await runCommand(getCommand(), ['usage', '--json'], AGY_TIMEOUT_MS);

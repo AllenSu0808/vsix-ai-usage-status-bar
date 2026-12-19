@@ -155,7 +155,8 @@ export function createClaudeProvider(getCommand: () => string): Provider {
   return {
     id: 'claude',
     label: 'Claude',
-    emoji: '🟠',
+    icon: 'ai-usage-claude',
+    color: '#D97757',
     async fetchUsage(): Promise<ProviderUsage> {
       try {
         // 在暫存目錄執行，避免載入工作區的專案設定與 CLAUDE.md

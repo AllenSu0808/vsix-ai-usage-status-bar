@@ -24,20 +24,47 @@ const ALL_PROVIDERS: readonly Provider[] = [
   ),
 ];
 
+/** 狀態列右側起始優先序（數字越大越靠左） */
+const BASE_PRIORITY = 1000;
+
+/** 單一供應商的狀態列項目：彩色圖示與用量文字分開，才能只替圖示上色 */
+interface ProviderItems {
+  readonly icon: vscode.StatusBarItem;
+  readonly text: vscode.StatusBarItem;
+}
+
 /** 狀態列控制器：負責排程、查詢與繪製 */
 class UsageStatusBar implements vscode.Disposable {
-  private readonly item: vscode.StatusBarItem;
+  private readonly providerItems = new Map<Provider['id'], ProviderItems>();
+  /** 全部供應商都停用時顯示的提示項目 */
+  private readonly emptyItem: vscode.StatusBarItem;
   private readonly usages = new Map<Provider['id'], ProviderUsage>();
   private timer: NodeJS.Timeout | undefined;
   private refreshing: Promise<void> | undefined;
   private updatedAt: number | undefined;
 
   constructor() {
-    this.item = vscode.window.createStatusBarItem('aiUsage.status', vscode.StatusBarAlignment.Right, 1000);
-    this.item.name = 'AI Usage';
-    this.item.command = REFRESH_COMMAND;
+    ALL_PROVIDERS.forEach((provider, index) => {
+      // 每個供應商佔兩個優先序：圖示在左、文字在右
+      const priority = BASE_PRIORITY - index * 2;
+      const icon = this.createItem(`aiUsage.${provider.id}.icon`, `AI Usage: ${provider.label} 圖示`, priority);
+      icon.text = `$(${provider.icon})`;
+      icon.color = provider.color;
+      icon.accessibilityInformation = { label: provider.label };
+      const text = this.createItem(`aiUsage.${provider.id}.text`, `AI Usage: ${provider.label}`, priority - 1);
+      this.providerItems.set(provider.id, { icon, text });
+    });
+    this.emptyItem = this.createItem('aiUsage.status', 'AI Usage', BASE_PRIORITY);
+    this.emptyItem.text = 'AI Usage: 已全部停用';
     this.render();
-    this.item.show();
+  }
+
+  /** 建立點擊即重新整理的狀態列項目 */
+  private createItem(id: string, name: string, priority: number): vscode.StatusBarItem {
+    const item = vscode.window.createStatusBarItem(id, vscode.StatusBarAlignment.Right, priority);
+    item.name = name;
+    item.command = REFRESH_COMMAND;
+    return item;
   }
 
   /** 目前啟用的供應商 */
@@ -79,28 +106,50 @@ class UsageStatusBar implements vscode.Disposable {
   render(): void {
     const now = Date.now();
     const providers = this.enabledProviders();
+    const enabledIds = new Set(providers.map((p) => p.id));
+    for (const [id, { icon, text }] of this.providerItems) {
+      if (enabledIds.has(id)) continue;
+      icon.hide();
+      text.hide();
+    }
     if (providers.length === 0) {
-      this.item.text = 'AI Usage: 已全部停用';
-      this.item.backgroundColor = undefined;
+      this.emptyItem.show();
       return;
     }
-    const entries = providers.map((provider) => ({ provider, usage: this.usages.get(provider.id) }));
-    this.item.text = entries.map((e) => formatSegment(e.provider, e.usage, now)).join('  |  ');
+    this.emptyItem.hide();
 
+    const entries = providers.map((provider) => ({ provider, usage: this.usages.get(provider.id) }));
     const severity = computeSeverity(entries.map((e) => e.usage));
-    this.item.backgroundColor =
+    const backgroundColor =
       severity === 'error'
         ? new vscode.ThemeColor('statusBarItem.errorBackground')
         : severity === 'warning'
           ? new vscode.ThemeColor('statusBarItem.warningBackground')
           : undefined;
+    // supportThemeIcons = true，讓 tooltip 中的 $(icon) 也能顯示圖示
+    const tooltip = new vscode.MarkdownString(formatTooltipMarkdown(entries, now, this.updatedAt), true);
+    const showLabel = getConfig('showLabel', true);
 
-    this.item.tooltip = new vscode.MarkdownString(formatTooltipMarkdown(entries, now, this.updatedAt));
+    for (const { provider, usage } of entries) {
+      const items = this.providerItems.get(provider.id);
+      if (!items) continue;
+      items.text.text = formatSegment(provider, usage, now, showLabel);
+      for (const item of [items.icon, items.text]) {
+        // 警示背景下 VS Code 可能改用警示前景色以確保可讀性
+        item.backgroundColor = backgroundColor;
+        item.tooltip = tooltip;
+        item.show();
+      }
+    }
   }
 
   dispose(): void {
     if (this.timer) clearInterval(this.timer);
-    this.item.dispose();
+    for (const { icon, text } of this.providerItems.values()) {
+      icon.dispose();
+      text.dispose();
+    }
+    this.emptyItem.dispose();
   }
 }
 

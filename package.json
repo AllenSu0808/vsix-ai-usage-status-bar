@@ -53,6 +53,29 @@
         "title": "AI Usage: Refresh Now"
       }
     ],
+    "icons": {
+      "ai-usage-claude": {
+        "description": "Claude Code icon",
+        "default": {
+          "fontPath": "./media/ai-icons.woff",
+          "fontCharacter": "\\E001"
+        }
+      },
+      "ai-usage-codex": {
+        "description": "Codex CLI icon",
+        "default": {
+          "fontPath": "./media/ai-icons.woff",
+          "fontCharacter": "\\E002"
+        }
+      },
+      "ai-usage-antigravity": {
+        "description": "Antigravity CLI icon",
+        "default": {
+          "fontPath": "./media/ai-icons.woff",
+          "fontCharacter": "\\E003"
+        }
+      }
+    },
     "configuration": {
       "title": "AI Usage Status Bar",
       "properties": {
@@ -61,6 +84,11 @@
           "default": 60,
           "minimum": 30,
           "description": "自動更新間隔（秒），最小 30 秒。"
+        },
+        "aiUsage.showLabel": {
+          "type": "boolean",
+          "default": true,
+          "description": "在各 CLI 圖示後顯示名稱文字（Claude / Codex / Antigravity）；關閉後只顯示圖示與用量。"
         },
         "aiUsage.claude.enabled": {
           "type": "boolean",

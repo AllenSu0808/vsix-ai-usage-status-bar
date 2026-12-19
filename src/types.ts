@@ -6,6 +6,13 @@ export interface UsageWindow {
   readonly resetsAt: string | null;
 }
 
+/** 額外的額度明細（例如 Antigravity 未顯示在狀態列的其他群組），只出現在 tooltip */
+export interface UsageDetail {
+  readonly name: string;
+  readonly fiveHour: UsageWindow | null;
+  readonly sevenDay: UsageWindow | null;
+}
+
 /** 供應商查詢結果：以 status 區分成功與失敗 */
 export type ProviderUsage =
   | {
@@ -14,6 +21,8 @@ export type ProviderUsage =
       readonly sevenDay: UsageWindow | null;
       /** 額外說明，例如 Antigravity 選用的群組或資料來源 */
       readonly note?: string;
+      /** tooltip 中列在主列下方的其他額度明細 */
+      readonly details?: readonly UsageDetail[];
     }
   | {
       readonly status: 'error';
@@ -25,6 +34,9 @@ export type ProviderUsage =
 export interface Provider {
   readonly id: 'claude' | 'codex' | 'antigravity';
   readonly label: string;
-  readonly emoji: string;
+  /** 狀態列圖示 ID（定義於 package.json 的 contributes.icons），以 $(id) 語法顯示 */
+  readonly icon: string;
+  /** 狀態列圖示的品牌色（與 scripts/icons/*.svg 的 fill 一致） */
+  readonly color: string;
   fetchUsage(): Promise<ProviderUsage>;
 }

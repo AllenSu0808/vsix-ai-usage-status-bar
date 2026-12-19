@@ -186,7 +186,8 @@ export function createCodexProvider(getCommand: () => string): Provider {
   return {
     id: 'codex',
     label: 'Codex',
-    emoji: '🔵',
+    icon: 'ai-usage-codex',
+    color: '#7A9DFF',
     async fetchUsage(): Promise<ProviderUsage> {
       try {
         return parseCodexSnapshot(pickCodexSnapshot(await readFromAppServer(getCommand())), Date.now());

@@ -84,6 +84,13 @@ test('Antigravity：非 SUCCESS 狀態回傳錯誤', () => {
   assert.equal(parseAgyUsage(AGY_OUTPUT, 'auto').status, 'ok');
 });
 
+test('Antigravity：未選用的群組放入 details', () => {
+  const usage = parseAgyUsage(AGY_OUTPUT, 'auto');
+  assert.equal(usage.status, 'ok');
+  if (usage.status !== 'ok') return;
+  assert.deepEqual(usage.details?.map((d) => d.name), ['Claude and GPT models']);
+});
+
 test('toIsoTime：秒、毫秒、ISO 與 epoch 0', () => {
   assert.equal(toIsoTime(1796700000), toIsoTime(1796700000000));
   assert.equal(toIsoTime('1970-01-01T00:00:00Z'), null);
